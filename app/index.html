@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="A quick overview of project status, ownership, activity, and priority."
+    >
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div class="dashboard-header__copy">
+          <p class="dashboard-eyebrow">Team overview</p>
+          <h1>Project Pulse</h1>
+          <p>
+            A quick read on what the team is building, who is moving it forward,
+            and where attention is needed.
+          </p>
+        </div>
+        <p class="dashboard-summary" id="project-summary" aria-live="polite">
+          Loading projects…
+        </p>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading" class="dashboard-eyebrow">Projects</h2>
+        <div id="project-grid" class="project-grid" aria-live="polite" aria-busy="true">
+          <p class="empty-state" role="status">Loading project data…</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const projectGrid = document.querySelector("#project-grid");
+      const projectSummary = document.querySelector("#project-summary");
+
+      function showMessage(title, message, className) {
+        const state = document.createElement("div");
+        state.className = className;
+
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+        const description = document.createElement("p");
+        description.textContent = message;
+        state.append(heading, description);
+        projectGrid.replaceChildren(state);
+        projectGrid.setAttribute("aria-busy", "false");
+        projectSummary.textContent = "Project overview unavailable";
+      }
+
+      function fieldText(project, field, fallback) {
+        const value = project?.[field];
+        return typeof value === "string" && value.trim() ? value.trim() : fallback;
+      }
+
+      function makeCard(project) {
+        const name = fieldText(project, "name", "Untitled project");
+        const owner = fieldText(project, "owner", "Owner not assigned");
+        const status = fieldText(project, "status", "Status unknown");
+        const activity = fieldText(project, "recentActivity", "No recent activity provided.");
+        const priority = fieldText(project, "priority", "Priority not set");
+
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const header = document.createElement("div");
+        header.className = "project-card__header";
+        const heading = document.createElement("h3");
+        heading.className = "project-card__name";
+        heading.textContent = name;
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "status-badge";
+        statusBadge.dataset.status = status;
+        statusBadge.textContent = status;
+        header.append(heading, statusBadge);
+
+        const ownerLine = document.createElement("p");
+        ownerLine.className = "project-card__owner";
+        ownerLine.textContent = owner;
+
+        const activityLine = document.createElement("p");
+        activityLine.className = "project-card__activity";
+        const activityLabel = document.createElement("span");
+        activityLabel.className = "project-card__activity-label";
+        activityLabel.textContent = "Recent activity";
+        activityLine.append(activityLabel, document.createTextNode(activity));
+
+        const footer = document.createElement("div");
+        footer.className = "project-card__meta";
+        const priorityBadge = document.createElement("span");
+        priorityBadge.className = "priority-badge";
+        priorityBadge.dataset.priority = priority;
+        priorityBadge.textContent = `Priority: ${priority}`;
+        footer.append(priorityBadge);
+
+        card.append(header, ownerLine, activityLine, footer);
+        return card;
+      }
+
+      async function renderProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          if (data.projects.length === 0) {
+            showMessage("No projects yet", "Project updates will appear here when they are added.", "empty-state");
+            projectSummary.textContent = "No projects to show";
+            return;
+          }
+
+          const cards = data.projects.map(makeCard);
+          projectGrid.replaceChildren(...cards);
+          projectGrid.setAttribute("aria-busy", "false");
+          const count = cards.length;
+          projectSummary.textContent = `${count} ${count === 1 ? "project" : "projects"} in view`;
+        } catch (error) {
+          showMessage(
+            "Couldn’t load projects",
+            "Project data is unavailable right now. Check the data file and try again.",
+            "dashboard-error",
+          );
+        }
+      }
+
+      renderProjects();
+    </script>
+  </body>
+</html>

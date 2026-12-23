@@ -1,0 +1,25 @@
+{
+  "projects": [
+    {
+      "name": "Community Hub",
+      "owner": "Mona Patel",
+      "status": "Active",
+      "recentActivity": "Contributor onboarding flow is ready for team review.",
+      "priority": "High"
+    },
+    {
+      "name": "Design System Refresh",
+      "owner": "Alex Chen",
+      "status": "At risk",
+      "recentActivity": "Button and form components are complete; accessibility review is in progress.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Usage Insights",
+      "owner": "Jordan Lee",
+      "status": "Complete",
+      "recentActivity": "The first release shipped, and the handoff notes are published.",
+      "priority": "Low"
+    }
+  ]
+}
